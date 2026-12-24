@@ -79,9 +79,10 @@ def lexical (x : Position) (c : Lex) : Case :=
   | some (.simple .Prenucleus),p::_ =>
     if c == .Vaux then
       if inversion p.tree then .inverted else .unlinkedAux
-    else if (projects c).isNone then .nonProjecting else .missingProjection
+    else .missingProjection
   | some r,p::_ =>
-    if (projects c).isNone then .nonProjecting
+    if (projects c).isNone then
+      if projected c r p.tree.cat then .nonProjecting else .missingProjection
     else if quoted x then .quotedObject
     else if !projected c r p.tree.cat then .missingProjection
     else if c == .Vaux && coordinated x.ancestors then .coordinateVP

@@ -68,7 +68,12 @@ def verifies (t : Tree) (gap : Path) (w : Witness) : Bool :=
 -- nested extranuclear material as in (40).
 def root (x : Position) := (x.ancestors.getLast?.map (·.tree)).getD x.tree
 
-def atGap (x : Position) (w : Witness) := verifies (root x) x.path w
+-- A fallback can locate endpoints for inspection, but cannot by
+-- itself certify the construction responsible for the dependency.
+def supported (t : Tree) (gap : Path) (w : Witness) :=
+  w.source != .otherAntecedent && verifies t gap w
+
+def atGap (x : Position) (w : Witness) := supported (root x) x.path w
 
 theorem endpoints {t gap w} (h : verifies t gap w) :
     ∃ a d g i, site t w.overt = some a ∧ site t w.domain = some d ∧ site t gap = some g ∧

@@ -40,9 +40,11 @@ theorem nomCount {es : List Edge} {b : Bool} (h :
       · exact Bool.noConfusion (z (.error .compound) r t he hh rfl)
     simp [empty]
   · have z := aux.2
-    simp only [headed,List.any_append,Bool.or_eq_false_iff] at z
-    have c := z.1.1.1.1.1.1.1.1.1.2
-    simp [requireB,many,Finding.hard] at c
+    simp only [headed,List.any_append,Bool.or_eq_false_iff,many,Bool.false_and,Bool.or_false] at z
+    have c : (requireB (((core es).filter fun e => isHead e.1).length == 1)
+        .heads).any Finding.hard = false := by
+      grind only
+    simp [requireB,Finding.hard] at c
     omega
 
 theorem single {es : List Edge} {i j : Nat} {a b : Edge}

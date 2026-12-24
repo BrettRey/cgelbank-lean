@@ -42,34 +42,31 @@ def currencySign (s : String) := s.toList.getLast?.any fun c =>
   ['$', '¢', '£', '¤', '¥', '֏', '؋', '৳', '฿', '៛', '￥', '＄'].contains c ||
     (0x20A0 ≤ c.toNat && c.toNat ≤ 0x20CF)
 
-def currencyHead (t : Tree) : Option String := do
-  guard (t.cat == ph .Nom)
-  let [(.simple .Head,.word .N w _)] := daughters t | none
-  let s ← w.text
-  guard (currencySign s)
-  return s
-
--- Insert a prefix currency symbol at a token boundary inside Det.
--- Include the unreordered form for source orthographies with suffixes.
-def prefixes (s : String) : List String → List (List String)
-  | [] => []
-  | a::as => (s::a::as) :: (prefixes s as).map (a::·)
+-- All spelling alternatives preserve the number of pieces. Move
+-- the sign with any leading punctuation. Trailing punctuation stays after the amount.
+def currencyForms (a : Misc.Amount) (xs : List String) : List (List String) := Id.run do
+  let some s := a.sign.text | return []
+  if !currencySign s then return []
+  let pivot := (Misc.original a.preceding).length
+  let pos := pivot + a.sign.before.length
+  if xs[pos]? != some s then return []
+  let start := (Misc.original a.leading).length
+  let ds := xs.drop start |>.take (Misc.original a.quantity).length
+  let rest := (xs.take pivot).drop (start + ds.length) ++ xs.drop (pos+1)
+  return (List.range ds.length).map fun i =>
+    xs.take start ++ ds.take i ++ a.sign.before ++ [s] ++ ds.drop i ++ rest
 
 mutual
 def spellings : Tree → List (List String)
   | .word _ w _ => [Misc.original [w]]
   | .gap _ => [[]]
   | .triangle .. => []
-  | .node c es _ =>
+  | .node c es i =>
     let raw := combinations es
     if c != ph .NP then raw else
-      match es with
-      | [(.simple .Det,d),(.simple .Head,n)] =>
-        match currencyHead n, Misc.tokens n with
-        | some s,some [w] => raw ++ (spellings d).flatMap fun ds =>
-          (prefixes s ds).map (fun xs => w.before ++ xs ++ w.after)
-        | _,_ => raw
-      | _ => raw
+      match Misc.amountParts (.node c es i) with
+      | some a => raw ++ raw.flatMap (currencyForms a)
+      | none => raw
 
 def combinations : List (Role × Tree) → List (List String)
   | [] => [[]]

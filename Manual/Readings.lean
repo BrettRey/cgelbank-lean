@@ -150,7 +150,7 @@ def holds (x : Position) (r : Reading) : Bool :=
   | .predicationAt k p => Packaging.predicationAt t k p
   | .existentialAt p ps => Packaging.existentialAt t p ps
   | .extraposedAt p => Packaging.extraposedAt t p
-  | .cleftAt a b k => Packaging.cleftAt t a b k
+  | .cleftAt a b k => Packaging.contextualCleft x a b k
   | .passiveAt ps qs => Packaging.passiveAt t ps qs
   | .dislocationAt p => Packaging.dislocationAt t p
   | .predication k => (positions t).any (fun p => Packaging.predicationAt t k p.path)
@@ -159,7 +159,7 @@ def holds (x : Position) (r : Reading) : Bool :=
   | .triggered f => triggered t f
   | .existential => existential t
   | .extraposition => extraposition t
-  | .cleft b => Packaging.cleftReading t b
+  | .cleft b => Packaging.findCleft t b (Packaging.contextualCleft x)
   | .passive i b => Packaging.passiveSlot t i b
   | .dislocation i => Packaging.dislocationAt t [i]
   | .gapWitness w => Dependency.atGap x w

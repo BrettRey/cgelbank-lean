@@ -52,7 +52,7 @@ def witnesses (ks : List Reading) := ks.filterMap fun k => match k with
   | _ => none
 
 def witnessed (t : Tree) (x : Position) (ks : List Reading) :=
-  x.tree.cat != .one .gap || (witnesses ks).any (Dependency.verifies t x.path)
+  x.tree.cat != .one .gap || (witnesses ks).any (Dependency.supported t x.path)
 
 -- §§3.1.2, 3.3. Exposed post-head attachments require a comparison
 -- with all lower phrases. An empty comparison suffices at a lexical head.
@@ -138,7 +138,7 @@ theorem record_guarantees {r : Bank.Format.Record} {s : Submission} (ok : record
 
 theorem every_gap {r : Bank.Format.Record} {s : Submission} (ok : recordOK r s)
     {x : Position} (mem : x ∈ positions r.tree) (gap : x.tree.cat = .one .gap) :
-    ∃ w, Dependency.verifies r.tree x.path w := by
+    ∃ w, w.source ≠ Dependency.Source.otherAntecedent ∧ Dependency.verifies r.tree x.path w := by
   obtain ⟨a,_,ha⟩ := (record_guarantees ok).2.2.2.2.2.2 x mem
   simp only [assigned,Bool.and_eq_true] at ha
   have chosen := ha.2
@@ -151,7 +151,7 @@ theorem every_gap {r : Bank.Format.Record} {s : Submission} (ok : recordOK r s)
     have wit := chosen.1.1.1
     simp [witnessed,gap] at wit
     obtain ⟨w,_,verified⟩ := wit
-    exact ⟨w,verified⟩
+    exact ⟨w,by simpa [Dependency.supported] using verified⟩
 
 theorem every_comparison {r : Bank.Format.Record} {s : Submission} (ok : recordOK r s)
     {x : Position} (mem : x ∈ positions r.tree) {f : Fn} (kind : f ∈ [Fn.Mod,Fn.CompInd])

@@ -101,12 +101,13 @@ def add (a : Fields) (k v : String) : Parser Fields := do
   match k with
   | "note" => if a.info.note.isSome then fail "duplicate note"
               else return {a with info.note := some v}
-  | "p" => if w.text.isSome then return put {w with after := w.after ++ [v]}
+  | "p" => if w.text.isSome || w.correct.isSome then return put {w with after := w.after ++ [v]}
            else return put {w with before := w.before ++ [v]}
   | "subt" => return put {w with subtokens := w.subtokens ++ [.token v]}
   | "subp" => return put {w with subtokens := w.subtokens ++ [.punct v]}
   | "t" => if w.text.isSome || v.isEmpty then fail "duplicate or empty token"
-           else return put {w with text := some v}
+           -- If :correct came first, the actual :t is still the pivot.
+           else return put {w with text := some v, before := w.before ++ w.after, after := []}
   | "correct" => if w.correct.isSome then fail "duplicate correction"
                  else return put {w with correct := some v}
   | "l" => if w.lemma.isSome then fail "duplicate lemma" else return put {w with lemma := some v}

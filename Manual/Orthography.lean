@@ -136,21 +136,22 @@ def cues (t : Tree) (x : Position) : Option (Bool × Bool) := do
 def supplements (t : Tree) :=
   (positions t).filterMap fun x => (cues t x).map (x.path,·)
 
--- §6.3.4. The general order condition and the NP grouping for
--- [over 300] dollars both apply. The symbol must head the Nom.
+-- §6.3.4. The supplied amount belongs to Det and the symbol to
+-- the following nominal head. Further modifiers may follow the symbol.
 def currency (t : Tree) (amount : List String) (s : String) :=
-  currencyOrder t amount s == some true && currencyNP t amount s == some true &&
-  (daughters t).any fun e => roleIs .Head e &&
-    (daughters e.2).any (fun h => roleIs .Head h && spelling .N s h.2)
+  currencyNP t amount s == some true
 
 theorem spoken_order {t amount s} (ok : currency t amount s) :
-    ∃ ws, tokens t = some ws ∧ ws.filterMap corrected = amount ++ [s] := by
-  have h := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp ok).1).1
-  cases e : tokens t with
-  | none => simp [currencyOrder,e] at h
-  | some ws =>
-    simp [currencyOrder,e] at h
-    exact ⟨ws,rfl,h.2⟩
+    ∃ a, amountParts t = some a ∧
+      (a.quantity ++ [a.sign]).filterMap corrected = amount ++ [s] := by
+  unfold currency currencyNP at ok
+  split at ok
+  · contradiction
+  cases e : amountParts t with
+  | none => simp [e] at ok
+  | some a =>
+    simp [e] at ok
+    exact ⟨a,rfl,by simp [ok.1.2,ok.2]⟩
 
 theorem emoji_projection {e s} (ok : emoji e s) :
     e.1 = .simple .Supplement ∧ e.2.cat = ph .IntP ∧

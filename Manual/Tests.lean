@@ -145,6 +145,9 @@ def values : Reading
   | _ => none
 
 def dp (s : String) := branch .DP [head (leaf .D s)]
+-- §2.4.4. Arithmetic alone cannot license a coordination of two basic lexemes.
+example : evaluate values .D (coord [dp "twenty",dp "one"]) = none := by decide
+example : evaluate values .D (coord [dp "one",dp "two"]) = none := by decide
 def timesMag (t : Tree) (m : String) := branch .DP [edge .Mod t,head (leaf .D m)]
 def plusAnd (p : Phrase) (t : Tree) := branch p [edge .Marker (leaf .Coordinator "and"),head t]
 def factor120 := coord [timesMag (dp "one") "hundred", dp "twenty"]

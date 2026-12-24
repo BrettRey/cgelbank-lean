@@ -112,7 +112,7 @@ inductive Fault where
   deriving Repr, DecidableEq
 
 inductive Pending where
-  | layerReading | vpException | interior | gapLink | fusion | morphology | coordination | nonce | marker | ppFrame
+  | layerReading | vpException | interior | gapLink | fusion | morphology | coordination | nonce | marker | ppFrame | possibleStranding
   deriving Repr, DecidableEq
 
 inductive Finding where
@@ -151,7 +151,8 @@ def vpCompChild : Tree → Bool
 
 def projected (x : Lex) (r : Role) (c : Cat) : Bool :=
   match projects x with
-  | none => true
+  | none => r == .simple .Marker || r == .simple .MarkerHead ||
+      (x == .Sdr && r == .simple .Coordinate && c == .one .coordination)
   | some p =>
     (x == .Vaux && r == .simple .Prenucleus && (c == ph .Clause || c == ph .ClauseRel)) ||
     (r == .simple .Head && (c == ph p || (x == .P && c == ph .PPstrand)))
@@ -272,7 +273,10 @@ def headed (c : Cat) (xs : List Edge) : List Finding :=
   requireB (!xs.any (fun e => e.1 == .simple .Mod) || shared || xs.length == 2) .modifier ++
   requireB (xs.length <= 2 || doublePP || (vp && compLevel xs)) .arity ++
   requireB (!(vp && compLevel xs && hs.any (fun e => vpCompChild e.2))) .vpLayer ++
-  (if doublePP then [.review .ppFrame] else [])
+  (if doublePP then [.review .ppFrame] else []) ++
+  -- §2.2.4 and (79). A gap warrants a check, not automatic relabelling.
+  (if c == ph .PP && xs.any (fun e => e.2.cat == .one .gap && !isHead e.1)
+    then [.review .possibleStranding] else [])
 
 def coordinateOK (e : Edge) : Bool :=
   e.1 == .simple .Coordinate && match e.2 with

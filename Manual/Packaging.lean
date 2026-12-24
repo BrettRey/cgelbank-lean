@@ -75,15 +75,19 @@ inductive Tail where
 
 -- The analyst identifies the focus and tail by paths. In (35) the
 -- inversion gap in the nucleus does not count against the tail.
-def cleftAt (t : Tree) (focus post : Path) (k : Tail) :=
+def cleftShape (t : Tree) (post : Path) (a b : Position) :=
   clause t && direct t post .Postnucleus &&
   (match daughters t with
    | [(.simple .Head,n),(.simple .Postnucleus,_)] => clause n
    | _ => false) &&
-  (site t focus).any fun a => (site t post).any fun b =>
-    a.incoming == some (.simple .PredComp) && a.tree.cat != .one .gap &&
+    a.incoming == some (.simple .PredComp) &&
     a.ancestors.head?.any (·.tree.cat == ph .VP) &&
-    headChain a.ancestors.dropLast && b.tree.info.idx.isNone &&
+    headChain a.ancestors.dropLast && b.tree.info.idx.isNone
+
+-- A local overt focus directly supplies the antecedent.
+def cleftAt (t : Tree) (focus post : Path) (k : Tail) :=
+  (site t focus).any fun a => (site t post).any fun b =>
+    cleftShape t post a b && a.tree.cat != .one .gap &&
     match k with
     | .relative g f => verifies t g ⟨focus,post,f,.antecedent⟩
     | .nonfinite verb => b.tree.cat == ph .Clause &&
@@ -101,7 +105,9 @@ theorem nonfinite_tail {t focus post verb}
     | none => simp [cleftAt,h,a] at ok
     | some x =>
       simp [cleftAt,h,a] at ok
-      exact ⟨b,rfl,ok.2.1.2,ok.2.2.1.1.2⟩
+      have shape := ok.1.1
+      simp only [cleftShape,Bool.and_eq_true,beq_iff_eq] at shape
+      exact ⟨b,rfl,by simpa using shape.2,ok.2.1.1.2⟩
 
 theorem relative_tail {t focus post gap f}
     (ok : cleftAt t focus post (.relative gap f)) :
@@ -113,7 +119,7 @@ theorem relative_tail {t focus post gap f}
     | none => simp [cleftAt,h,a] at ok
     | some x =>
       simp only [cleftAt,h,a,Option.any_some,Bool.and_eq_true] at ok
-      exact ok.2.2
+      exact ok.2
 
 #print axioms nonfinite_tail
 #print axioms relative_tail
@@ -161,13 +167,35 @@ def passiveSlot (v : Tree) (i : Nat) (strand : Bool) :=
     let ps := strands v
     (!ps.isEmpty) == strand && passiveAt v [p] ps
 
-def cleftReading (t : Tree) (relative : Bool) :=
+-- §4.1. In “Which was it – [she put it in –]?” the local focus
+-- is itself a gap. Both gaps require the same overt prenucleus.
+-- The enclosing clause can contain an intervening inversion layer.
+def frontedCleftAt (host : Position) (focus post gap : Path) (f : Fn) :=
+  let t := host.tree
+  let r := root host
+  (site t focus).any fun a => (site t post).any fun b =>
+    cleftShape t post a b && a.tree.cat == .one .gap &&
+    (positions r).any fun overt =>
+      sameIndex overt.tree a.tree &&
+      verifies r (host.path ++ gap) ⟨overt.path,host.path ++ post,f,.antecedent⟩ &&
+      (host.toFrame :: host.ancestors).any fun domain =>
+        verifies r (host.path ++ focus) ⟨overt.path,domain.path,.PredComp,.preposed⟩
+
+def contextualCleft (x : Position) (focus post : Path) (k : Tail) :=
+  cleftAt x.tree focus post k || match k with
+    | .relative g f => frontedCleftAt x focus post g f
+    | .nonfinite _ => false
+
+def findCleft (t : Tree) (relative : Bool) (test : Path → Path → Tail → Bool) :=
   (positions t).any fun a => a.incoming == some (.simple .PredComp) &&
     (slots t (· == .simple .Postnucleus)).any fun post =>
       (positions t).any fun x => inside post x.path &&
         if relative then match x.incoming with
-          | some (.simple f) => x.tree.cat == .one .gap && cleftAt t a.path post (.relative x.path f)
+          | some (.simple f) => x.tree.cat == .one .gap && test a.path post (.relative x.path f)
           | _ => false
-        else atHead x.toFrame && cleftAt t a.path post (.nonfinite x.path)
+        else atHead x.toFrame && test a.path post (.nonfinite x.path)
+
+def cleftReading (t : Tree) (relative : Bool) :=
+  findCleft t relative (cleftAt t)
 
 end Bank.Packaging

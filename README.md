@@ -20,6 +20,32 @@ Paths start at zero and include every child. Exit 1 indicates an input or struct
 failure, 2 indicates unresolved sharing in the absence of a failure, and 0 can still
 include review items. The raw audit leaves linguistic readings unassessed.
 
+[Axioms](Manual/Axioms.lean) checks theorem dependencies in the imported manual
+modules. The build rejects axioms outside `propext`, `Classical.choice` and
+`Quot.sound`. The executable tests and the parser also run as programs.
+[Regression tests](Manual/RegressionTests.lean) cover punctuation on insertions,
+modified currency phrases, argument categories, gap witnesses, stranded *to*
+and fronted cleft foci.
+
+## Reading the section index
+
+The status describes how the listed checks run. Each row's scope gives the
+part of the section modeled and any additional assumptions.
+
+| Status | When the check applies |
+| --- | --- |
+| enforced | Every certified record must satisfy the modeled structural condition, including any required evidence. |
+| reading | The analyst selects a reading or invokes a separate test. An ordinary decision can leave the construction untested. |
+| mixed | Automatic conditions cover part of the section. Other checks need a reading or indicate a possible issue for review. |
+| document | File validation or certification checks headers, text or external reference data. |
+| advisory | The diagnostic reports a cue for the annotator. |
+| inventory, judgment, context, index | Label definitions, human choices, background or navigation. |
+
+The build checks the index format and resolves the Lean names. A reviewer still
+has to compare the definitions with the manual. For example, the numeral
+equivalence proof relates two definitions. The separate tests for *twenty-one*
+exercise the manual's requirement that numbers up to 99 form single lexemes.
+
 ## Examples for review
 
 * **Inversion.** The fixture preserves the VP above *is* in Figure B.1.
@@ -40,7 +66,7 @@ include review items. The raw audit leaves linguistic readings unassessed.
 * **Independent checks.** [Independence](Manual/Independence.lean) gives
   ten inputs, each failing exactly one of the ten blocks in `recordOK`.
   Within the sharing block, validity already implies the depth check.
-  Some examples use `native_decide` and rely on the Lean compiler.
+  Lean checks all ten witnesses by kernel reduction.
 * **Projection.** [CrossTests](Manual/CrossTests.lean) checks visible structure
   in 63 examples across chapters 3–5. Triangles stand for omitted interiors.
   Separate examples check the unary VP coordinates in Appendix A and reject
@@ -53,10 +79,22 @@ include review items. The raw audit leaves linguistic readings unassessed.
 for words and gaps, and acknowledgment of local review items. An ordinary reading
 asserts that no special construction applies. Correct identification of readings,
 lexical senses and attachment possibilities remains the annotator's responsibility.
+A bare PP label cannot settle whether its preposition is stranded. A direct
+dependent gap in a plain PP now prompts review. Each gap in a certified record
+needs a specific dependency witness. `otherAntecedent` can locate endpoints
+for inspection but cannot discharge that requirement.
+
+For the question *Which was it – [she put it in –]?* (§4.1), the contextual
+cleft reading follows both gaps to the same overt prenucleus. The local
+predicate assumes an overt focus. For stranded *to*, the checker allows
+higher VPs along the Head path to a clause while keeping the local sharing
+site fixed. This last condition is an interpretation of the example.
 
 [Source](Manual/Source.lean) also requires independent reference text and normalized
 units. Given a successful check, `Source.certificate` proves that the output parses
-back to the same typed records. The proofs concern the encoded rules. The correspondence
+back to the same typed records. The writer performs that comparison before
+returning success. This guarantee allows the writer to reject an input and
+does not promise byte-for-byte reproduction. The proofs concern the encoded rules. The correspondence
 between those rules and the manual is open to linguistic review.
 
 ## Source

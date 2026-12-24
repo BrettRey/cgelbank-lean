@@ -77,7 +77,7 @@ set_option maxRecDepth 8000
 set_option maxHeartbeats 4000000
 
 theorem isolates (k : Rule) : failures k = [k] := by
-  cases k <;> first | decide +kernel | native_decide
+  cases k <;> decide +kernel
 
 theorem independent (k : Rule) :
     ∃ t s, (∀ j, j ≠ k → test t s j) ∧ ¬test t s k := by

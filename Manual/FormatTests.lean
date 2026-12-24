@@ -45,7 +45,7 @@ def main (args : List String) : IO Unit := do
   let role := Role.nonce ⟨.Obj,[]⟩ ⟨.Mod,[.Comp]⟩ []
   let t := Tree.node (.nonce (.phrase .NP) (.phrase .PP) []) [(role,w)] {note := some "\"α\\"}
   requireTrue (sameFile (← roundTrip src) [⟨["# extra = é"],t⟩,
-    ⟨[],.word .Npro {text := none, correct := some "he", before := ["!"]} {}⟩,
+    ⟨[],.word .Npro {text := none, correct := some "he", after := ["!"]} {}⟩,
     ⟨[],.word .N {text := some "x", correct := some ""} {}⟩]) "feature mismatch"
   for bad in ["", "# header", "(Alien)", "(NP :Bad (GAP))", "(GAP :t \"x\")",
       "(N :t \"x\" :t \"y\")", "(N :t \"x\" :bad \"y\")", "(N :t \"\\q\")",

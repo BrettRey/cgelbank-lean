@@ -58,6 +58,13 @@ def nominalHosts : List Frame → List Frame
     else if isNom f then f :: (if atHead f then nominalHosts fs else [])
     else []
 
+-- Stranded to shares with the next VP. Further Head VPs may
+-- carry modifiers between that host and its clause.
+def vpSpine : List Frame → Bool
+  | [] => false
+  | a::as => Construction.clause a.tree ||
+      (a.tree.cat == ph .VP && atHead a && vpSpine as)
+
 def hosts (x : Position) : List Frame :=
   match x.ancestors, extra x with
   | p::g::gs, some .Det =>
@@ -73,7 +80,7 @@ def hosts (x : Position) : List Frame :=
       if isNom p && g.tree.cat == ph .NP && g.incoming == some (.simple .Coordinate) &&
          gs.head?.any (·.tree.cat == .one .coordination) then [g] else []
     else if p.tree.cat == ph .VP && g.tree.cat == ph .VP && atHead g &&
-        gs.head?.any (fun a => Construction.clause a.tree) then [g] else []
+        vpSpine gs then [g] else []
   | _,_ => []
 
 def candidates (x : Position) : List Arc :=

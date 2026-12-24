@@ -3,12 +3,12 @@ import Manual.Lexicon
 namespace Bank.Numeral
 
 -- §2.4.4, pp. 13–14. A nonempty suffix of an additive coordination.
--- Only the final coordinate can be marked or end in a non-D lexeme.
+-- Only the final coordinate can be a 0–99 lexeme, be marked or end in a non-D lexeme.
 -- A suffix of length one retains the features of that coordinate.
 inductive Sum : List (Role × Part) → Value → Prop
   | final (v : Value) : Sum [(.simple .Coordinate,.group v)] v
   | more {xs : List (Role × Part)} {v rest : Value}
-      (det : v.last = .D) (plain : v.marked = false) (tail : Sum xs rest) :
+      (det : v.last = .D) (plain : v.marked = false) (magnitude : v.basic = false) (tail : Sum xs rest) :
       Sum ((.simple .Coordinate,.group v)::xs)
         {rest with n := v.n + rest.n, basic := false, marked := false}
 
@@ -18,10 +18,10 @@ theorem Sum.nonempty {xs v} (h : Sum xs v) : xs ≠ [] := by
 theorem Sum.computes {xs v} (h : Sum xs v) : additions xs = some v := by
   induction h with
   | final => rfl
-  | @more xs v rest det plain tail ih =>
+  | @more xs v rest det plain magnitude tail ih =>
     cases xs with
     | nil => exact False.elim (tail.nonempty rfl)
-    | cons a as => simp [additions,det,plain,ih,guard]
+    | cons a as => simp [additions,det,plain,magnitude,ih,guard]
 
 theorem sum_of_additions (xs : List (Role × Part)) (v : Value)
     (h : additions xs = some v) : Sum xs v := by
@@ -31,8 +31,8 @@ theorem sum_of_additions (xs : List (Role × Part)) (v : Value)
     exact .final _
   · rename_i u w ws
     simp [Option.bind_eq_some_iff,guard] at h
-    obtain ⟨⟨det,plain⟩,rest,eq,rfl⟩ := h
-    exact .more det plain (sum_of_additions (w::ws) rest eq)
+    obtain ⟨⟨det,plain,magnitude⟩,rest,eq,rfl⟩ := h
+    exact .more det plain magnitude (sum_of_additions (w::ws) rest eq)
   · contradiction
 termination_by xs.length
 

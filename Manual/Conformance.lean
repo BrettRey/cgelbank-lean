@@ -58,7 +58,7 @@ def graphOK (t : Tree) (as : List Arc) := Sharing.valid t as && ranked (arcs t a
 
 def tokenOK (p : Position) := !Document.verbMissing p && match p.tree with
   | .word _ w _ => Misc.edit w != .invalid && w.lemma != some "" &&
-    (w.before ++ w.after).all (fun s => !s.trimAscii.isEmpty)
+    (w.before ++ w.after).all (fun s => s.toList.any (!·.isWhitespace))
   | _ => true
 
 structure Findings where

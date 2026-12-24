@@ -72,7 +72,7 @@ def mark (v : Value) : Part :=
 def additions : List (Role × Part) → Option Value
   | [(.simple .Coordinate,.group v)] => some v
   | (.simple .Coordinate,.group v)::w::ws => do
-    guard (v.last == .D && !v.marked)
+    guard (v.last == .D && !v.marked && !v.basic)
     let rest ← additions (w::ws)
     return {rest with n := v.n + rest.n, basic := false, marked := false}
   | _ => none

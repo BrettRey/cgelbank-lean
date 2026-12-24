@@ -1,3 +1,4 @@
+import Manual.Graph
 import Manual.Coordination
 
 /-! CGELBank v1.2, chapter 6, pp. 69–73. All reading-specific
@@ -159,18 +160,38 @@ def currencyOrder (t : Tree) (amount : List String) (symbol : String) : Option B
   (tokens t).map fun ws =>
     !amount.isEmpty && !symbol.isEmpty && ws.filterMap corrected == amount ++ [symbol]
 
-/-- Grouping in [over 300] dollars. This tests immediate NP structure
-separately from the more general order check. No category is imposed
-on the determiner phrase. -/
+-- Offsets count lexical tokens, including insertions, before rendering.
+structure Amount where
+  leading : List Token
+  quantity : List Token
+  preceding : List Token
+  sign : Token
+
+-- §6.3.4. Follow only the Head chain through Nom. A currency
+-- symbol in a modifier is not the unit of the enclosing amount.
+def amountParts (t : Tree) : Option Amount := do
+  let .node (.one (.phrase .NP)) es _ := t | none
+  let [(.simple .Det,d),(.simple .Head,n)] := core es | none
+  guard (n.cat == ph .Nom)
+  let [h] := (Graph.positions n).filter (fun x =>
+    Graph.atHead x.toFrame && x.tree.cat == .one (.lex .N) &&
+    x.ancestors.all fun a => a.tree.cat == ph .Nom && (a.path.isEmpty || Graph.atHead a)) | none
+  let .word .N w _ := h.tree | none
+  let leading ← edgeTokens (es.takeWhile fun e => isSupplement e.1)
+  let ds ← tokens d
+  let pre ← edgeTokens (es.takeWhile fun e => !roleIs .Head e)
+  let before := ((Graph.positions n).takeWhile (·.path != h.path)).filterMap fun x =>
+    match x.tree with
+    | .word _ u _ => some u
+    | _ => none
+  return ⟨leading,ds,pre ++ before,w⟩
+
 def currencyNP (t : Tree) (amount : List String) (symbol : String) : Option Bool :=
   if t.cat != ph .NP then some false else
-    match daughters t with
-    | [(.simple .Det,d),(.simple .Head,h)] => do
-      let ds ← tokens d
-      let hs ← tokens h
-      return h.cat == ph .Nom && !amount.isEmpty && !symbol.isEmpty &&
-        ds.filterMap corrected == amount && hs.filterMap corrected == [symbol]
-    | _ => some false
+    match amountParts t with
+    | none => some false
+    | some a => some (!amount.isEmpty && !symbol.isEmpty &&
+        a.quantity.filterMap corrected == amount && corrected a.sign == some symbol)
 
 /-- A caller identifies an emoji token. Apply §2.2 projection to Int
 and §6.3.5 to the incoming function of the phrase. -/
