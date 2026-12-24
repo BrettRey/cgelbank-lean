@@ -5,6 +5,8 @@ different answers. It checks both directions, then runs a positive control. Each
 example is minimal by **total node count within the modeled fragment**. Words
 are supplied after solving. They have no bearing on the search.
 
+For [timed searches through 20 nodes and multiple indices](BOUNDS.md), see the larger-scope experiments.
+
 For the paired §5.1 search and interpretation tests, see [Reading and graph comparisons](READINGS.md).
 
 For cross-construction tests and edits replayed in full source sentences, see

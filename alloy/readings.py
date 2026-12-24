@@ -58,8 +58,7 @@ def questions():
     }
 
 
-def run(limit, folder, subset=None):
-    model = paired()
+def formulas(subset=None):
     rows = {}
     for name, pred in questions().items():
         if subset and name not in subset:
@@ -74,6 +73,12 @@ def run(limit, folder, subset=None):
             other = "roleB = role and hostB = host"
         rows[name] = dict(predicate=f"({background}) and ({other}) and ({pred})",
                           through=0, pair=None)
+    return rows
+
+
+def run(limit, folder, subset=None):
+    model = paired()
+    rows = formulas(subset)
     for n in range(1,limit+1):
         cmds = {k:(n,v["predicate"]) for k,v in rows.items() if not v["pair"]}
         if not cmds:

@@ -48,14 +48,14 @@ def read_tree(path, suffix=""):
             for n in nodes]
 
 
-def solve(model, commands, repeat=1, decode=read_tree):
+def solve(model, commands, repeat=1, decode=read_tree, *, solver="sat4j", timeout=420):
     """Commands map query names to (size, expression). Check the entire receipt."""
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp)/"shared.als", Path(tmp)/"results"
         src.write_text(model + "\n" + "\n".join(
             f"{name}: run {{ {expr} }} for exactly {n} Node" for name,(n,expr) in commands.items()))
         subprocess.run(["java", "-Xmx1500m", "-jar", str(alloy()), "exec", "-q", "-t", "xml",
-                        "-c", "*", "-r", str(repeat), "-o", str(out), str(src)], check=True, timeout=420)
+                        "-s", solver, "-c", "*", "-r", str(repeat), "-o", str(out), str(src)], check=True, timeout=timeout)
         receipt = json.loads((out/"receipt.json").read_text())["commands"]
         if set(receipt) != set(commands):
             raise RuntimeError("missing or unexpected commands")
