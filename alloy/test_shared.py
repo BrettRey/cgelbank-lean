@@ -42,6 +42,23 @@ class SharedTests(unittest.TestCase):
                     self.assertEqual(parent, host)
         self.assertIn("Obj_dir", {r for _,r,_,_ in self.rows["joint_coordinatedObject"]["tree"]})
 
+    def test_np_modifiers(self):
+        # The public EWT and Twitter files contain all five categories here.
+        # This tests structural permission, leaving lexical licensing open.
+        shapes = {}
+        for cat, word in [("AdvP","Adv"), ("PP","P"), ("AdjP","Adj"),
+                          ("DP","D"), ("NP","N_pro")]:
+            shape = [("NP","",-1), (cat,"Mod",0), ("NP","Head",0),
+                     ("Nom" if cat=="NP" else word,"Head",1),
+                     ("DP","Det",2), ("Nom","Head",2)]
+            if cat == "NP":
+                shape.append((word,"Head",3))
+            shape.extend([("D","Head",4), ("N","Head",5)])
+            shapes[cat] = (len(shape), freeze(shape) + "\n no Audit.bad")
+        for name, hits in solve(instrument(MODEL.read_text(), CHANGES), shapes, 0, decode):
+            self.assertTrue(any(t[1][1] == "Mod" and t[2][1] == "Head"
+                                and t[4][1] == "Det" for t,_,_ in hits), name)
+
     def test_graph_alternatives(self):
         self.assertEqual(classify({None, "fusion"}), "allowed")
         self.assertEqual(classify({"fusion", "layers"}), "fusion+layers")

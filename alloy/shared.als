@@ -72,7 +72,7 @@ pred valency {
     (role.RObj).up in kind.(KVP+KPP)
     (role.(RObj_dir+RObj_ind+RPredComp+RExtraposedObj)).up in kind.KVP
     (role.RComp).up in kind.(KVP+KPP+KNom+KAdjP+KAdvP)
-    no (role.RMod).up & kind.KNP
+    // NP admits modifiers. Lexical licensing is outside this structural test.
 }
 pred coordinates {
     all p: coord | {

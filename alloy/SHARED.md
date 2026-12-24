@@ -95,7 +95,7 @@ nodes, omitting the incoming edge at each root. Of 4,633 nonterminal
 positions, 1,490 exceeded the bound, 212 used unsupported vocabulary,
 132 had unsupported links and 49 had an external fused edge. The remaining
 2,750 occurrences represented 372 ordered shapes. Applying all groups
-admitted 2,617 occurrences of 304 shapes. The 133 excluded occurrences
+admitted 2,629 occurrences of 315 shapes. The 121 excluded occurrences
 indicate limits or disagreements to inspect.
 
 For each shape, Alloy enumerated the unchanged tree and changes to one
@@ -121,27 +121,41 @@ The 82 occurrences span 46 sentences, with 58 occurrences in EWT and
 inside larger subtrees. Ancestors above the root are unavailable, including
 possible coordination exceptions. These counts describe the local effect
 of taking the wording literally. They do not identify 82 annotation errors.
-The layer change also lost 36 generated edits. Neither other replacement
+The layer change also lost 46 generated edits. Neither other replacement
 changed the status of the generated edits.
 
 | Local result for a generated edit | Python silent | Python notice |
 | --- | ---: | ---: |
-| Admitted | 947 | 290 |
-| Excluded | 239 | 1,671 |
+| Admitted | 1,147 | 290 |
+| Excluded | 48 | 2,332 |
 
-All 3,147 edits were distinct by file, sentence, node and new role.
-The 239 silent challenges included 214 failures of the parent/function
-restrictions, seven of precedence and 18 of VP layering. In 20 the
-subject NP of a Clause was relabeled Det. In 190 a Det became Mod under
-NP. These are candidates for validator review. Lexical licensing, the
-analyst's reading and the context above the local root may matter.
+All 3,817 edits were distinct by file, sentence, node and new role.
+The 48 silent challenges included 23 failures of the parent/function
+restrictions, seven of precedence and 18 of VP layering. In 20 edits the
+subject NP of a Clause was relabeled Det. None of these counts is an
+estimate of the number of errors in the original trees.
 
-The raw Lean audit at `aebf75c` processed all 478 records in the 239
+### Correction to the first replay
+
+The original model prohibited Mod directly under NP. The two source
+files contain 15 such modifiers, nine in EWT and six in Twitter. The
+categories are AdvP (8), PP (2), DP (2), AdjP (2) and NP (1). The revised
+model permits this attachment. Whether a particular expression licenses
+it still requires linguistic assessment.
+
+Matching the same sentence, node and replacement function across runs
+accounted for all 3,147 original edits. All 190 Det-to-Mod challenges
+under NP and one Supplement-to-Mod challenge now pass the model. This
+accounts for the entire drop from 239 to 48 silent challenges. The wider
+domain also admitted 12 more source subtree occurrences and generated
+670 additional edits. No additional silent challenges appeared.
+
+The raw Lean audit at `bd4005a` processed all 96 records in the 48
 pairs. In 18 edits across 17 sentences, a Clause changed from Comp to
 ExtraposedObj. All 18 acquired a branching diagnostic absent from their
 source. The [Lean VP rule](../Manual/Branching.lean) requires an outer
 level headed by VP for this function. This interpretation can be tested
-independently of deciding whether extraposition is appropriate. Eight
+independently of deciding whether extraposition is appropriate. Three
 pairs, including two of the 18, also had matching token or subtoken
 metadata failures on both sides. No source corpus was changed.
 
