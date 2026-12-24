@@ -2,21 +2,25 @@
 import re
 import unittest
 
-from compare import CASES, HERE, search
+from compare import HERE, search, suite
 from display import page
 
 
 class RevisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = search((HERE/"revisions.als").read_text(), CASES, 11)
+        cls.report = suite(11)
         cls.rows = cls.report["results"]
 
     def test_minima(self):
         for name, expected in {
             "subject": (4, None, 6), "stranding": (None, 7, 4),
             "dependency": (10, None, 11), "fusion": (9, 10, 10),
-            "ordering": (9, None, 7), "collision": (10, None, 7)
+            "ordering": (9, None, 7), "collision": (10, None, 7),
+            "projection": (None, 8, 5), "paths": (None, 10, 5),
+            "objects": (9, None, 8), "supplements": (None, 8, 6),
+            "inversion": (11, None, 10), "indexing": (10, None, 10),
+            "verbs": (6, None, 7), "numerals": (5, None, 7)
         }.items():
             actual = tuple(min(self.rows[name+"_"+d]["sizes"], default=None)
                            for d in ("removed","added","control"))
@@ -33,6 +37,21 @@ class RevisionTests(unittest.TestCase):
         self.assertIn(":Subj (Coordinator", self.rows["subject_removed"]["trees"]["A"])
         self.assertIn(":Marker-Head (Sdr", self.rows["stranding_added"]["trees"]["A"])
         self.assertIn(":Head (x / GAP)", self.rows["dependency_removed"]["trees"]["A"])
+
+    def test_structures(self):
+        def tree(name):
+            return self.rows[name]["trees"]["A"]
+        self.assertIn("# text = from Boston to Providence\n", tree("paths_added"))
+        self.assertIn("# text = quickly eat apples\n", tree("projection_added"))
+        self.assertIn(":Supplement (AdvP", tree("supplements_added"))
+        self.assertIn(":Prenucleus (x / VP", tree("inversion_removed"))
+        self.assertEqual(tree("indexing_removed").replace("x / NP", "NP"),
+                         tree("inversion_control"))
+        for name, text in [("objects", "give Kim books"), ("verbs", "sing and dance")]:
+            for suffix in ("_removed", "_control"):
+                self.assertIn("# text = " + text + "\n", tree(name + suffix))
+        self.assertIn("# text = twenty one\n", tree("numerals_removed"))
+        self.assertIn("# text = one hundred one\n", tree("numerals_control"))
 
     def test_collision(self):
         a,b = self.rows["collision_removed"]["trees"].values()

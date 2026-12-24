@@ -8,6 +8,14 @@ NOTES = {
     "fusion": ("Restoring a modifier branch", "Compare grandparent attachment with expanded binary branching. The control has an ordinary modifier and a fused head and satisfies both interpretations."),
     "ordering": ("Position of a fused head", "Add the reference validator’s first-daughter condition to the expanded binary test."),
     "collision": ("Loss of a nominal label", "Look for two distinct source labelings of one tree that become identical under §5.1. Then require the reference categories. The control allows the two labelings to agree."),
+    "projection": ("VP layers", "Apply §3.1.4(2) only to unary projections. A verb with an object can then sit under a modified VP."),
+    "paths": ("Double-complement PP", "Allow the third daughter in §3.1.3 (15) despite the binary limit in §3.1.4(6)."),
+    "objects": ("Double objects", "Keep both objects on the same VP level when no modifier intervenes."),
+    "supplements": ("Supplements", "Exclude supplements when counting daughters for binary branching."),
+    "inversion": ("Inverted auxiliary", "Require bare V_aux in Prenucleus in this question frame."),
+    "indexing": ("Competing anchors", "Require a unique overt bearer of the gap index. The subject is the only possible competitor here."),
+    "verbs": ("Coordinated verbs", "Require a phrase even for the unmarked first coordinate of §5.2.2."),
+    "numerals": ("Additive numerals", "Exclude a split of a basic numeral below 100. Keep an additive unit after a magnitude."),
     "custom": ("Custom revision", "The control tests the new predicate without the optional filter."),
 }
 
@@ -49,5 +57,7 @@ strong{color:#924013}nav a{margin-right:1em;display:inline-block}footer{margin-t
                 rows.append(f'<a href="{name}-{tag}.cgel">{tag} · {escape(words)}</a>')
                 rows.append("<pre>"+escape(tree.split("\n",4)[4].rstrip())+"</pre>")
             rows.append("</details>")
+    if "structures_sha256" in report:
+        rows.append(f'<p><small>Structures SHA-256 {report["structures_sha256"]}</small></p>')
     rows.append(f'<footer><small>Alloy 6.2.0 · <a href="report.json">JSON</a> · Model SHA-256 {report["model_sha256"]}</small></footer></html>')
     return "\n".join(rows)

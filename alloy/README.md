@@ -46,6 +46,13 @@ Then run
 python3 -B alloy/compare.py --model /tmp/proposal.als --compare toAfter adjacent
 ```
 
+To isolate a built-in comparison or reverse a comparison in the second model, run
+
+```sh
+python3 -B alloy/compare.py --case paths
+python3 -B alloy/compare.py --model alloy/structures.als --compare paths binaryPP
+```
+
 The driver supplies the run commands. A shared `fact` constrains **both**
 versions, so put disputed conditions in predicates. Use `--where NAME` to
 restrict both sides to the same question. The custom control tests the
@@ -55,7 +62,7 @@ vocabulary and edge conventions when using the supplied renderer.
 
 ## Results through 11 nodes
 
-Each of the six comparisons ran 33 searches, one per exact size from 1 to 11
+Each of the 14 comparisons ran 33 searches, one per exact size from 1 to 11
 for each direction and the control. All controls had solutions. A dash means
 no example within these bounds. Each number is the smallest satisfying size.
 
@@ -67,6 +74,14 @@ no example within these bounds. Each number is the smallest satisfying size.
 | fusion | 9 | 10 | 10 | Compare a grandparent drawing with a binary expanded graph. |
 | ordering | 9 | — | 7 | Add the first-daughter constraint to the binary analysis. |
 | collision | 10 | — | 7 | Add source category restrictions when looking for two distinct labelings with the same §5.1 output. |
+| projection | — | 8 | 5 | Limit the excess VP layer test to unary projections. |
+| paths | — | 10 | 5 | Admit the double-complement PP in (15). |
+| objects | 9 | — | 8 | Keep both objects on one level without an intervening modifier. |
+| supplements | — | 8 | 6 | Exclude Supplement edges from the binary limit. |
+| inversion | 11 | — | 10 | Require a bare auxiliary in Prenucleus in this question. |
+| indexing | 10 | — | 10 | Exclude a second overt bearer of the gap index. |
+| verbs | 6 | — | 7 | Project the first verb in a VP coordination. |
+| numerals | 5 | — | 7 | Exclude an additive split of *twenty one*. |
 
 The first two comparisons reproduce changes between `11a4c08` and
 `5259c69`. The others are diagnostic comparisons. They do not establish
@@ -110,9 +125,39 @@ The manual does not thereby acquire a three-layer requirement.
   one for *not to*. The latter reflects its immediate-clause condition.
   The higher VP is an explicit interpretation in the revised Lean companion.
 
+### What the eight additional comparisons show
+
+The [v1.2 manual](https://arxiv.org/abs/2305.17347v3) gives two reasons to
+qualify a literal reading of §3.1.4. In *quickly eat apples* (13), the lower
+VP already contains the object. Restricting (2) to unary projections admits
+this tree. In *from Boston to Providence* (15), the outer PP has Head, Obj
+and Comp. The general binary limit in (6) would exclude it. Both examples
+pass the Lean structural checks and draw zero Python notices. Both checks
+also allow the extra Supplement in *Kim sleeps frankly* under the supplied
+attachment. The tests do not decide whether *frankly* is a supplement.
+
+On the other five comparisons, replay of the smallest excluded examples
+gave the following results. All eight new controls had zero Python notices
+and no Lean structural errors. Review items can remain open.
+
+| Change from the control | Lean raw audit at 23fccb7 | Python notices at d0a2c2d |
+| --- | --- | ---: |
+| Stack the two objects in *give Kim books* | VP layer error | 3 |
+| Wrap inverted *is* in a VP in *is Kim ready* | Advisory `printedVP` for the variant in Fig. B.1 | 0 |
+| Add the gap index to *Kim* in the same question | Multiple overt bearers | 1 |
+| Leave *sing* unprojected in *sing and dance* | Coordination and projection errors | 1 |
+| Coordinate *twenty* and *one* as parts of 21 | Coordination awaits review | 0 |
+
+The numeral case depends on a reading. Section 2.4.4 treats 21 as one
+lexeme. A list of two numbers could have the same words. The Alloy frame
+assumes one cardinal number and compares the split with an additive
+structure for 101. The raw validators lack that premise. The separate
+[Lean numeral laws](../Manual/NumeralLaws.lean) require a non-basic first
+term for addition given a numeral analysis.
+
 ## Limits and replay
 
-The model has ordered primary trees with a Head and at most one other
+The first six comparisons use [revisions.als](revisions.als). This model has ordered primary trees with a Head and at most one other
 daughter, a fixed vocabulary, no supplements and no coordination subtrees.
 The dependency examples have one index and one gap. The nominal fragment
 has one Nom chain, up to one modifier-head and one determiner-head per
@@ -122,6 +167,14 @@ that function among these categories. The two labelings share all nodes,
 categories and primary edges. Node order is a solver symmetry break. Any
 such tree can be numbered by visiting the head subtree first. Surface
 precedence is fixed separately by the renderer.
+
+The remaining eight use [structures.als](structures.als). Each frame fixes
+the available roles and categories. A role can occur once per parent except
+for Coordinate. Breadth-first numbering removes equivalent parent orderings.
+The renderer supplies a fixed surface order. Both question tests use one
+gap and one index. The numeral test assigns lexical classes before rendering
+them as D. It covers only a tens term or a modified magnitude followed by
+one unit. It does not parse arbitrary number words.
 
 These predicates cover selected conditions. They omit much of the manual.
 An example shows a difference between the specified predicates. An empty

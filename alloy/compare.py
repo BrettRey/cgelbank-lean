@@ -12,6 +12,7 @@ from urllib.request import urlopen
 import xml.etree.ElementTree as ET
 
 from display import page
+import structures
 
 HERE = Path(__file__).resolve().parent
 SHA = "6037cbeee0e8423c1c468447ed10f5fcf2f2743a2ffc39cb1c81f2905c0fdb9d"
@@ -51,6 +52,8 @@ def render(xml):
         field = instance.find(f"field[@label='{name}']")
         return {a.get("label"): b.get("label") for a, b in field.findall("tuple")}
 
+    if instance.find("field[@label='up']") is not None:
+        return structures.render(mapping)
     kind = {n: k.split("$")[0][1:] for n, k in mapping("kind").items()}
     h, side = mapping("h"), mapping("side")
     mh, dh = mapping("mh"), mapping("dh")
@@ -149,17 +152,27 @@ def search(model, cases, limit):
                     alloy_sha256=SHA, results=findings)
 
 
+def suite(limit):
+    report = search((HERE/"revisions.als").read_text(), CASES, limit)
+    extra = search((HERE/"structures.als").read_text(), structures.CASES, limit)
+    report["structures_sha256"] = extra["model_sha256"]
+    report["results"].update(extra["results"])
+    return report
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--model", type=Path, default=HERE/"revisions.als")
+    cli.add_argument("--model", type=Path)
     cli.add_argument("--max", type=int, default=11, metavar="N")
     cli.add_argument("--out", type=Path, help="new directory for report and .cgel files")
     group = cli.add_mutually_exclusive_group()
-    group.add_argument("--case", choices=CASES)
+    group.add_argument("--case", choices=CASES | structures.CASES)
     group.add_argument("--compare", nargs=2, metavar=("OLD","NEW"))
     cli.add_argument("--where", help="restrict both sides to this predicate")
     args = cli.parse_args()
-    cases = CASES
+    extended = args.case in structures.CASES or (args.model and args.model.name == "structures.als")
+    cases = structures.CASES if extended else CASES
+    model = args.model or HERE/("structures.als" if extended else "revisions.als")
     if args.max < 1:
         cli.error("positive bound required")
     if args.where and not args.compare:
@@ -170,10 +183,11 @@ def main():
             cli.error("use zero-argument predicate names")
         cases = {"custom": (old, new, args.where, new)}
     elif args.case:
-        cases = {args.case: CASES[args.case]}
+        cases = {args.case: (CASES | structures.CASES)[args.case]}
     if args.out and args.out.exists():
         cli.error("choose a new output directory")
-    report = search(args.model.read_text(), cases, args.max)
+    report = (search(model.read_text(), cases, args.max)
+              if args.case or args.compare or args.model else suite(args.max))
     if args.out:
         args.out.mkdir(parents=True)
         (args.out/"index.html").write_text(page(report))
