@@ -27,6 +27,13 @@ modules. The build rejects axioms outside `propext`, `Classical.choice` and
 modified currency phrases, argument categories, gap witnesses, stranded *to*
 and fronted cleft foci.
 
+## Testing proposed revisions
+
+The optional [Alloy comparison tool](alloy/README.md) finds the smallest
+trees that distinguish two rules in a bounded fragment. Its worked examples
+include four attachments for *the living dead*. Run `python3 -B alloy/compare.py`
+for the comparisons. The Lean checks run independently of Alloy.
+
 ## Reading the section index
 
 The status describes how the listed checks run. Each row's scope gives the
