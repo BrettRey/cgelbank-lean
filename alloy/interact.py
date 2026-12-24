@@ -30,7 +30,7 @@ def role_name(atom):
     return atom.split("$")[0][1:].replace("_Head", "-Head")
 
 
-def read_tree(path):
+def read_tree(path, suffix=""):
     instance = ET.parse(path).getroot().find("instance")
 
     def pairs(key):
@@ -41,7 +41,7 @@ def read_tree(path):
     nxt = pairs("Next")
     while nodes[-1] in nxt:
         nodes.append(nxt[nodes[-1]])
-    kind, role, up, host = map(pairs, ("kind", "role", "up", "host"))
+    kind, role, up, host = map(pairs, ("kind", "role"+suffix, "up", "host"+suffix))
     assert set(nodes) == set(kind)
     return [(kind[n].split("$")[0][1:], role_name(role.get(n, "R")),
              nodes.index(up[n]) if n in up else -1, nodes.index(host[n]) if n in host else -1)
