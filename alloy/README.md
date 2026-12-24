@@ -5,6 +5,9 @@ different answers. It checks both directions, then runs a positive control. Each
 example is minimal by **total node count within the modeled fragment**. Words
 are supplied after solving. They have no bearing on the search.
 
+For cross-construction tests and edits replayed in full source sentences, see
+[Testing interacting CGELBank rules](SHARED.md).
+
 From the repository root, with Python 3.10+ and Java 21 on the path, run
 
 ```sh
