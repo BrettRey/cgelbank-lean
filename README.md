@@ -109,3 +109,8 @@ between those rules and the manual is open to linguistic review.
 This standalone companion began as [CGELBank PR #155](https://github.com/nert-nlp/cgel/pull/155).
 The initial Lean files match [the proposal at 05e1916](https://github.com/nert-nlp/cgel/tree/05e19165f1b6bc97b421a381cadf1f6ad78a0c7e/lean).
 The [CGELBank repository](https://github.com/nert-nlp/cgel) maintains the data and Python validator.
+
+[Manual change checks](alloy/README.md#when-changing-a-manual-rule) include
+a [proof for nominal paths](Manual/FusionPaths.lean). This result starts
+with known fused endpoints and derives their hosts. The fixed-label
+record theorem and this path theorem have different inputs.

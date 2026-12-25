@@ -106,3 +106,12 @@ The reverse experiment starts with FHT and checks whether erasing the
 derived labels recovers that FHT input. It cannot establish historical
 label recovery. An exact round trip in this direction can coexist with
 a missing second parent in the intermediate graph.
+
+The [extended runs](BOUNDS.md#two-hour-retries-and-the-proof) take the
+three paired questions through 19 nodes. The round-trip check reports
+two further conditional counts for Mod-Head with at least one higher
+Nom. `expanded_all_hosts_occupied` means every candidate already has
+another integrated daughter. `expanded_multiple_required_slots` means
+more than one higher Nom would require the same endpoint under the
+no-unary and binary tests. Neither count is an FHT violation. A single
+available slot is only a local test, with no guarantee of a valid graph.

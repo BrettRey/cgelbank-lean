@@ -32,6 +32,15 @@ def has_host(n, label):
     return False
 
 
+def slots(n):
+    """Higher Nom hosts with no other integrated daughter on this Head path."""
+    p = n.parent
+    while p and p.cat == "Nom" and p.fn == "Head" and p.parent:
+        p = p.parent
+        if p.cat == "Nom" and sum(c.fn not in {"Supplement", "Vocative"} for c in p.kids) == 1:
+            yield p
+
+
 def check(path, converter, source, folder=None):
     counts = Counter()
     for block in blocks(path):
@@ -63,6 +72,14 @@ def check(path, converter, source, folder=None):
                 counts["input_compound"] += 1
             if source == "FHT" and (label := converter.fused_role(n)):
                 counts[label] += 1
+                # Conditional expanded-graph diagnostics only. Keep these
+                # separate from absent ancestors and from FHT acceptance.
+                if label == "Mod-Head" and has_host(n, label):
+                    available = sum(1 for _ in slots(n))
+                    if available == 0:
+                        counts["expanded_all_hosts_occupied"] += 1
+                    elif available > 1:
+                        counts["expanded_multiple_required_slots"] += 1
                 if not has_host(n,label):
                     missing.append(dict(path=n.path(), label=label, category=n.cat))
                     counts[f"outside_host {label} {n.parent.cat}/{n.cat}"] += 1

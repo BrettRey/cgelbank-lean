@@ -33,6 +33,20 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(c,d)
         self.assertEqual([n[:3] for n in c], [n[:3] for n in d])
 
+    def test_occupied_host(self):
+        from types import SimpleNamespace as N
+        from roundtrip import slots
+        outer = N(cat="Nom", parent=None, fn="Head")
+        inner = N(cat="Nom", parent=outer, fn="Head")
+        dead = N(parent=inner)
+        outer.kids = [N(fn="Mod"), inner]
+        self.assertTrue(has_host(dead, "Mod-Head"))
+        self.assertEqual(list(slots(dead)), [])
+        outer.kids = [inner, N(fn="Supplement"), N(fn="Vocative")]
+        self.assertEqual(list(slots(dead)), [outer])
+        outer.parent = N(cat="Nom", parent=None, fn="Head", kids=[outer])
+        self.assertEqual(len(list(slots(dead))), 2)
+
     def test_host(self):
         from types import SimpleNamespace as N
         np = N(cat="NP",parent=None,fn=None)

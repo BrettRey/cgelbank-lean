@@ -1,0 +1,20 @@
+name: Manual checks
+on:
+  push:
+    paths: ['Manual/**', 'alloy/**', 'lean-toolchain', '.github/workflows/manual.yml']
+  pull_request:
+    paths: ['Manual/**', 'alloy/**', 'lean-toolchain', '.github/workflows/manual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  alloy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python3 -B -m unittest discover -s alloy -p 'test_*.py'

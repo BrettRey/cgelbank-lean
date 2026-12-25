@@ -6,6 +6,10 @@ def np (s : String) := branch .NP [head (branch .Nom [head (leaf .N s)])]
 def vp (s : String) := branch .VP [head (leaf .V s)]
 def hasError (t : Tree) (f : Fault) := (check t).any fun d => d.finding == .error f
 
+-- A well-formed NP does not license Det on a clause edge.
+#guard hasError (branch .Clause [edge .Det (np "Kim"), head (vp "left")]) .misplaced
+#guard !hasError (branch .Clause [edge .Subj (np "Kim"), head (vp "left")]) .misplaced
+
 -- §3.1 (8–9), (11), (13–15), (17). Triangles hide internal details.
 def simple := branch .VP [head (leaf .V "eat"), edge .Obj (np "apples")]
 def children := branch .NP [edge .Det (branch .DP [head (leaf .D "some")]),

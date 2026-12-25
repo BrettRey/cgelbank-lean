@@ -204,3 +204,23 @@ The reference was [cgel.py at d0a2c2d](https://github.com/nert-nlp/cgel/blob/d0a
 The replay used `fusion_standard.py` with SHA-256
 `201374db676275a1359cc87669fecb3bcd0434cefeb84f65751cfa28a782c3f8`
 and the superlative reanalysis disabled. Only constructed examples were supplied.
+
+## When changing a manual rule
+
+Run `python3 -B -m unittest discover -s alloy` from the root before
+accepting a structural revision. The manual workflow runs this suite
+on pushes and pull requests. For new wording, put the proposed predicate
+beside the old one in a working copy of shared.als and run, for example,
+
+```sh
+python3 -B alloy/interact.py --model alloy/shared.als --replace precedence firstCore --out /tmp/precedence-review
+```
+
+Read the smallest tree lost and gained, and check a positive control for
+the construction. Replay each plausible difference in the validator on
+an original and a one-edit copy. Record the section, intended reading,
+predicate, bound, outcome and a regression example. Keep inconclusive
+timeouts distinct from empty searches. A model restriction alone never
+licenses a new validator error. For fusion, compare ordinary versus
+fused status, the label and the restored edge separately. See
+[the longer runs and unbounded path result](BOUNDS.md#two-hour-retries-and-the-proof).

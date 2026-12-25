@@ -113,3 +113,30 @@ predicates and decoded witnesses. The first command accepts `--jobs`,
 `--seconds`, `--start`, `--max` and `--solver`. The third accepts
 `--solver`. A finished search stops after the first witness in each
 series. Each control in the last group is a separate one-size search.
+
+## Two-hour retries and the proof
+
+The [second log](timings-2h.tsv) preserves the retries separately from
+the original budgets. The model revision was 33950c7. All three direct
+paired searches finished with no witness at every exact size from 13
+through 19. All three timed out at 20. The multiple-chain pathHost
+search completed at 16–20 without an alternative. The unrestricted
+combined inversion and object-sharing query found a tree at 20.
+
+[Lean](../Manual/FusionPaths.lean) proves uniqueness of both the host
+and hence its role in the path abstraction without a size limit, given
+fixed host kinds. Two assignments must agree at every compulsory slot
+because the slot identifies its endpoint. Everywhere else they must
+choose the unique NP at the top of the same path. Allow the higher
+Nom to stay unary and the three-level example admits either choice.
+
+The abstraction assumes the fused endpoints are known. It cannot decide
+whether an ordinary Head was once fused. Translating a source tree into
+these paths, in particular equating eligible Nom hosts with compulsory
+slots, remains a separate obligation. The proof neither settles the
+20-node solver runs nor imposes expanded branching on FHT.
+
+The stronger lemma `expanded_unique` takes a count of the other
+integrated primary daughters at each higher Nom. Requiring exactly
+two daughters after restoration derives the slot obligations and proves
+equality of the role bits as well as the attachment assignments.

@@ -223,6 +223,8 @@ def placement (c : Cat) (xs : List Edge) : List Finding :=
   let relative := xs.any (roleIs .HeadPrenucleus)
   let marker := xs.all fun e => !roleIs .MarkerHead e || markerHeadOK e.2
   requireB (!outside || vp) .misplaced ++
+  requireB (!(vp || c == ph .Clause || c == ph .ClauseRel) ||
+    !xs.any (roleIs .Det)) .misplaced ++
   requireB (!relative || c == ph .ClauseRel) .relative ++
   requireB marker .markerHead ++
   requireB (!xs.any (roleIs .ExtraposedSubj) ||
