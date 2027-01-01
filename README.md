@@ -4,6 +4,20 @@ This optional companion to the [CGELBank Annotation Manual v1.2](https://arxiv.o
 makes structural rules executable and records which decisions require an annotator.
 The Python validator and the treebank work without Lean.
 
+> **Research use and known limitations**
+>
+> A certificate checks the conditions encoded here. It cannot establish that
+> an analysis is linguistically correct. Codex generated much of the Lean
+> implementation. The mapping from the manual to the code needs linguistic review.
+>
+> In [7877565](https://github.com/BrettRey/cgelbank-lean/commit/7877565b4f92f59188b95422bc5cf6ff27e142de),
+> the checker can certify an inverted auxiliary linked to a gap inside a
+> supplement or an embedded clause. It can also accept that link as a hollow
+> clause dependency. It misses shared inversion across coordinated clauses
+> and cannot certify both inversion and auxiliary stranding in *Can you?*
+> Review these analyses by hand. The fusion results below concern a fixed
+> input and explicit assumptions about its structure.
+
 ## Run the checks
 
 With Lean 4.28.0 installed (see `lean-toolchain`), run these commands from the repository root.
