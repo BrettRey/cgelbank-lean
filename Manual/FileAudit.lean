@@ -151,7 +151,7 @@ theorem every_gap {r : Bank.Format.Record} {s : Submission} (ok : recordOK r s)
     have wit := chosen.1.1.1
     simp [witnessed,gap] at wit
     obtain ⟨w,_,verified⟩ := wit
-    exact ⟨w,by simpa [Dependency.supported] using verified⟩
+    exact ⟨w,by simpa using (Bool.and_eq_true_iff.mp verified).1⟩
 
 theorem every_comparison {r : Bank.Format.Record} {s : Submission} (ok : recordOK r s)
     {x : Position} (mem : x ∈ positions r.tree) {f : Fn} (kind : f ∈ [Fn.Mod,Fn.CompInd])

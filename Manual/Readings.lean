@@ -15,6 +15,16 @@ fail even for negative conditions such as an omitted complement. -/
 namespace Bank.Manual
 open Graph Construction
 
+-- Analyst-selected §6.1.1 at the indexed VP, not an inserted complement
+-- gap. The overt auxiliary is at the inversion site above this VP.
+def strandedAt (x : Position) : Bool :=
+  (Misc.strandedAux x.tree && overt x.tree) ||
+  (x.tree.cat == ph .VP && x.ancestors.any fun p =>
+    Gaps.sai p.tree && match numberedCore p.tree with
+    | [((_,a),_),((_,b),i)] => overt a && (auxiliarySites a b).any fun s =>
+        s.2 && p.path ++ [i] ++ s.1.dropLast == x.path
+    | _ => false)
+
 def edgeAt (x : Position) (test : Edge → Bool) :=
   x.incoming.any fun r => test (r,x.tree)
 
@@ -214,7 +224,7 @@ def holds (x : Position) (r : Reading) : Bool :=
   | .etcFinal => Coord.etcFinal t
   | .sourceGoal => Coord.sourceGoal t
   | .rangeMarker => Coord.rangeMarker t
-  | .strandedAux => Misc.strandedAux t && overt t
+  | .strandedAux => strandedAt x
   | .strandedTo => strandedToAt x
   | .omitted k fs => omittedAt x k fs
   | .reply k p => reply x k p

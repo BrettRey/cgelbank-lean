@@ -93,10 +93,51 @@ def moved (t : Tree) (side : Side) (basic : Fn) : Bool :=
     clause b && linked a b basic
   | _, _ => false
 
+-- §4.3. The auxiliary heads the predicate, not an arbitrary VP below it.
+-- Retain raw child offsets (including peripheral daughters) for witnesses.
+-- The flag records a gap with no other core daughter, for §6.1.1.
+abbrev AuxSite := List Nat × Bool
+
+def numberedCore : Tree → List (Edge × Nat)
+  | .node _ es _ => es.zipIdx.filter fun e => !isSupplement e.1.1
+  | _ => []
+
+def auxSpine (idx : String) : Nat → Tree → Option AuxSite
+  | 0, _ => none
+  | n+1, t => do
+    let es := numberedCore t
+    let [((_,h),i)] := es.filter (fun e => roleIs .Head e.1) | none
+    if t.cat == ph .VP && h.cat == .one .gap then
+      guard (h.info.idx == some idx)
+      return ([i], es.length == 1)
+    guard ((clause t && (clause h || h.cat == ph .VP)) ||
+      (t.cat == ph .VP && h.cat == ph .VP))
+    let (path,alone) ← auxSpine idx n h
+    return (i::path,alone)
+
+-- Only a coordination of clauses can supply multiple sites here. Every
+-- coordinate, including the clause under a marker, needs its own site.
+def auxiliarySites (a b : Tree) : List AuxSite := Id.run do
+  let some idx := a.info.idx | return []
+  let os := occurrences [] b
+  let count := os.countP fun o => o.gap && o.idx == some idx
+  if clause b then
+    if count != 1 then return []
+    return (auxSpine idx os.length b).toList
+  if b.cat != .one .coordination then return []
+  let es := numberedCore b
+  if es.length < 2 || count != es.length then return []
+  let mut sites := []
+  for ((r,c),i) in es do
+    if r != .simple .Coordinate || !clause c then return []
+    let some (path,alone) := auxSpine idx os.length c | return []
+    sites := (i::path,alone)::sites
+  return sites.reverse
+
 def inversion (t : Tree) : Bool :=
   clause t && match daughters t with
   | [(.simple .Prenucleus,a),(.simple .Head,b)] =>
-    a.cat == .one (.lex .Vaux) && clause b && linked a b .Head (some (ph .VP))
+    a.cat == .one (.lex .Vaux) && !(auxiliarySites a b).isEmpty
   | _ => false
 
 def triggered (t : Tree) (basic : Fn) : Bool :=

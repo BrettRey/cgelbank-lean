@@ -76,3 +76,46 @@ def link : Dependency.Witness := ⟨[0],[1],.Obj,.otherAntecedent⟩
 #guard Dependency.supported fronted [1,1,1] {link with source := .preposed}
 
 end Bank.Regression
+
+namespace Bank.Regression.Inversion
+open Tests ChapterThree Construction
+
+def a := frontAux "can" "x"
+def siteVP := branch .VP [head (gap "x")]
+def body := cl "you" siteVP
+def link : Dependency.Witness := ⟨[0],[1],.Head,.auxiliary⟩
+def q := pre a body
+def strand (t : Tree) (p : Graph.Path) :=
+  (Dependency.site t p).any fun x => Manual.holds x .strandedAux
+#guard inversion q && Dependency.supported q [1,1,0] link
+#guard strand q [1,1] && !strand q [0] && !strand q [1]
+#guard !inversion (pre a (cl "you" (gap "x")))
+#guard !Dependency.supported q [1,1,0] {link with source := .preposed}
+#guard Dependency.verifies q [1,1,0] {link with source := .preposed}
+#guard !Dependency.hollowAt q [0] [1] [1,1,0] .Head
+#guard !Gaps.hollow q [0] [1] .Head
+
+def displaced (f : Fn) := pre a (cl "you" (branch .VP
+  [head (leaf .V "say"),edge f body]))
+#guard [Fn.Comp,.Supplement,.Mod,.Vocative].all fun f =>
+  !Gaps.sai (displaced f) && !Dependency.supported (displaced f) [1,1,1,1,0] link
+#guard !inversion (pre a (branch .Clause [edge .Subj body,head (vp "go")]))
+#guard !inversion (pre a (cl "you" (branch .VP [head (gap "x"),edge .Comp body])))
+
+def second := cl "they" (branch .VP [head (gap "x"),edge .Comp (vp "go")])
+def shared (b : Tree) := pre a (.node (.one .coordination)
+  [edge .Coordinate body,edge .Coordinate (branch .Clause
+    [edge .Marker (leaf .Coordinator "and"),head b])] {})
+#guard Gaps.sai (shared second)
+#guard Dependency.supported (shared second) [1,0,1,0] link
+#guard Dependency.supported (shared second) [1,1,1,1,0] link
+#guard strand (shared second) [1,0,1] && !strand (shared second) [1,1,1,1]
+#guard !inversion (shared (cl "they" (vp "go")))
+#guard !inversion (shared (cl "they" (branch .VP [head (gap "y")])))
+#guard !inversion (shared (cl "they" (branch .VP [head (leaf .V "say"),edge .Comp body])))
+-- Peripheral siblings count toward absolute paths.
+def offset := branch .Clause [edge .Supplement (np "Kim"),edge .Prenucleus a,
+  head (cl "you" (branch .VP [edge .Supplement (np "Kim"),head (gap "x")]))]
+#guard strand offset [2,1]
+#guard Dependency.supported offset [2,1,1] ⟨[1],[2],.Head,.auxiliary⟩
+end Bank.Regression.Inversion

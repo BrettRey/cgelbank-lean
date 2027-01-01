@@ -37,7 +37,33 @@ def package (id : String) (t : Tree) (host : Path) (k : Reading) : Submission :=
     (⟨x.path,d,pending t x.path⟩ : Assignment)
   ⟨id,choices,none⟩
 
+-- Hold text and normalized reference units fixed while changing the
+-- location of the gap. Exercise the writer as well as the local predicate.
+def inversionCertificate (predVP : String) (kind : Dependency.Source) : Bool := Id.run do
+  let raw := "# sent_id = inv\n# sent_num = 1\n# text = can you really go\n# sent = can you -- really go\n" ++
+    "(Clause :Prenucleus (x / V_aux :t \"can\" :xpos \"MD\") :Head (Clause " ++
+    ":Subj (NP :Head (Nom :Head (N_pro :t \"you\"))) :Head " ++ predVP ++ "))\n"
+  let .ok [r] := Bank.Format.read raw | return false
+  let ref : Source.Reference := ⟨"inv",1,"can you really go",
+    [.word "can",.word "you",.gap,.word "really",.word "go"]⟩
+  let as := (positions r.tree).map fun x =>
+    let d : Decision := match x.tree with
+      | .word _ w _ => .applies (.morphology ⟨w.text.getD "",w.xpos,none⟩)
+      | .gap _ => .applies (.gapWitness ⟨[0],[1],.Head,kind⟩)
+      | _ => if x.path == [] then .applies .sai else .ordinary
+    (⟨x.path,d,pending r.tree x.path⟩ : Assignment)
+  return (Source.certify raw [⟨"inv",as,none⟩] [ref]).isOk
+
 def run : IO Unit := do
+  let adv := "(AdvP :Head (Adv :t \"really\"))"
+  let go := "(V :t \"go\" :xpos \"VB\")"
+  let control := "(VP :Head (x / GAP) :Comp (VP :Mod " ++ adv ++ " :Head (VP :Head " ++ go ++ ")))"
+  expect (inversionCertificate control .auxiliary &&
+    !inversionCertificate control .hollow && !inversionCertificate control .preposed)
+    "an inversion certificate requires its own witness"
+  for role in ["Supplement","Comp","Mod"] do
+    let mutant := "(VP :" ++ role ++ " (VP :Head (x / GAP) :Mod " ++ adv ++ ") :Head " ++ go ++ ")"
+    expect (!inversionCertificate mutant .auxiliary) ("off-path gap in " ++ role)
   let .ok [d,c,p] := Bank.Format.read (← IO.FS.readFile "Manual/fixtures/packaging.cgel")
     | throw (IO.userError "packaging parse")
   let direct := package "direct" d.tree [1] (.predicationAt .direct [2])

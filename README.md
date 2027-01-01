@@ -18,6 +18,27 @@ The Python validator and the treebank work without Lean.
 > Review these analyses by hand. The fusion results below concern a fixed
 > input and explicit assumptions about its structure.
 
+### Inversion in this revision
+
+The following choices interpret §§4.3 and 6.1.1 for this checker. They
+remain open to linguistic review.
+
+* In *Can you go?*, follow Head edges through clause and VP layers to
+  the indexed Head gap in a VP. A gap in a dependent cannot supply that
+  link. In *Can Kim stay and Pat go?*, a shared auxiliary needs one such
+  gap per clause coordinate. This test covers a single coordination level.
+* In *Can you?*, retain the VP over the gap. Assign `sai` to the outer
+  clause and `strandedAux` to that VP. The gap represents inversion.
+  The annotator decides whether the missing complement is understood.
+* A certificate requires an `auxiliary` witness for the inverted auxiliary.
+  The general preposing relation can still describe the same endpoints.
+  A hollow reading cannot use this auxiliary as its antecedent.
+
+The [Lean regressions](Manual/RegressionTests.lean) check paths and
+[certificate tests](Manual/ManualTests.lean) hold the source units fixed.
+The [Alloy fragment](alloy/inversion.als) checks abstract branch and witness
+conditions at scope four. It assumes the Head paths have been identified.
+
 ## Run the checks
 
 With Lean 4.28.0 installed (see `lean-toolchain`), run these commands from the repository root.

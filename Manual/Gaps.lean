@@ -76,7 +76,7 @@ def coordinatedAux : Tree → Bool
 def sai (t : Tree) : Bool :=
   inversion t || (clause t && match daughters t with
     | [(.simple .Prenucleus,a),(.simple .Head,b)] =>
-      coordinatedAux a && clause b && linked a b .Head (some (ph .VP))
+      coordinatedAux a && !(auxiliarySites a b).isEmpty
     | _ => false)
 
 def triggersSAI (t : Tree) (f : Fn) : Bool :=
@@ -143,7 +143,8 @@ def atPath (t : Tree) : List Nat → Option Tree
 
 def hollow (t : Tree) (antecedent embedded : List Nat) (basic : Fn) : Bool :=
   match atPath t antecedent, atPath t embedded with
-  | some a, some b => clause b && antecedent != embedded && linked a b basic
+  | some a, some b => clause b && antecedent != embedded && a.cat != .one (.lex .Vaux) &&
+    !coordinatedAux a && linked a b basic
   | _,_ => false
 
 -- §4.6 refers to §5.3. For delayed right constituents (78–79),

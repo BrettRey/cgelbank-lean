@@ -40,14 +40,15 @@ def sourceOK (a d g : Position) (k : Source) : Bool :=
   match k with
   | .preposed => across a d .Prenucleus
   | .postposed => across a d .Postnucleus
-  | .auxiliary => across a d .Prenucleus && clause d.tree &&
+  | .auxiliary => across a d .Prenucleus && a.ancestors.head?.any (fun p => sai p.tree) &&
       (a.tree.cat == .one (.lex .Vaux) || coordinatedAux a.tree) &&
-      g.incoming == some (.simple .Head) && g.ancestors.head?.any (·.tree.cat == ph .VP)
+      g.incoming == some (.simple .Head) && (auxiliarySites a.tree d.tree).any (fun s => d.path ++ s.1 == g.path)
   | .whRelative | .fusedRelative =>
     across a d (if k == .whRelative then .Prenucleus else .HeadPrenucleus) &&
     clause d.tree && a.ancestors.head?.any (·.tree.cat == ph .ClauseRel)
   | .antecedent => separate a.path d.path && d.tree.cat == ph .ClauseRel
-  | .hollow => separate a.path d.path && clause d.tree
+  | .hollow => separate a.path d.path && clause d.tree &&
+      a.tree.cat != .one (.lex .Vaux) && !coordinatedAux a.tree
   | .delayed => across a d .Postnucleus && Coord.group d.tree &&
     a.ancestors.head?.any (fun p => Gaps.delayed p.tree)
   | .coordinate => across a d .Postnucleus && g.incoming == some (.simple .Coordinate) &&
@@ -71,7 +72,13 @@ def root (x : Position) := (x.ancestors.getLast?.map (·.tree)).getD x.tree
 -- A fallback can locate endpoints for inspection, but cannot by
 -- itself certify the construction responsible for the dependency.
 def supported (t : Tree) (gap : Path) (w : Witness) :=
-  w.source != .otherAntecedent && verifies t gap w
+  w.source != .otherAntecedent && verifies t gap w &&
+    -- The broad preposing relation remains available to verifies. A
+    -- certificate must identify the particular inversion endpoint.
+    (site t w.overt).all fun a =>
+      !(a.incoming == some (.simple .Prenucleus) &&
+        (a.tree.cat == .one (.lex .Vaux) || coordinatedAux a.tree)) ||
+      w.source == .auxiliary
 
 def atGap (x : Position) (w : Witness) := supported (root x) x.path w
 

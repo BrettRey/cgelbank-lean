@@ -67,7 +67,7 @@ def printed (x : Position) : Bool :=
   x.ancestors.head?.any fun p =>
     clause p.tree && match daughters p.tree with
     | [(.simple .Prenucleus,_),(.simple .Head,b)] =>
-      clause b && linked x.tree b .Head (some (ph .VP))
+      clause b && !(auxiliarySites x.tree b).isEmpty
     | _ => false
 
 def lexical (x : Position) (c : Lex) : Case :=
