@@ -4,21 +4,26 @@ This optional companion to the [CGELBank Annotation Manual v1.2](https://arxiv.o
 makes structural rules executable and records which decisions require an annotator.
 The Python validator and the treebank work without Lean.
 
-> **Research use and known limitations**
+> **Maintenance mode · Research use**
+>
+> This repository preserves the proofs, examples and executable checks for
+> the v1.2 manual. Maintenance focuses on reproducible defects, compatibility
+> and corrections to the documentation. There is no goal of encoding every
+> section of the manual.
 >
 > A certificate checks the conditions encoded here. It cannot establish that
 > an analysis is linguistically correct. Codex generated much of the Lean
 > implementation. The mapping from the manual to the code needs linguistic review.
->
-> In [7877565](https://github.com/BrettRey/cgelbank-lean/commit/7877565b4f92f59188b95422bc5cf6ff27e142de),
-> the checker can certify an inverted auxiliary linked to a gap inside a
-> supplement or an embedded clause. It can also accept that link as a hollow
-> clause dependency. It misses shared inversion across coordinated clauses
-> and cannot certify both inversion and auxiliary stranding in *Can you?*
-> Review these analyses by hand. The fusion results below concern a fixed
-> input and explicit assumptions about its structure.
+> The fusion results below concern a fixed input and explicit assumptions
+> about its structure.
 
-### Inversion in this revision
+## Inversion and ellipsis
+
+[Earlier checks](https://github.com/BrettRey/cgelbank-lean/commit/7877565b4f92f59188b95422bc5cf6ff27e142de)
+could accept an inversion link to a gap in a dependent, including a supplement
+or embedded complement. They could also accept that link as a hollow clause
+dependency. If you relied on those checks, rerun the affected examples with
+[the corrected rules](https://github.com/BrettRey/cgelbank-lean/commit/e8a143acdfdc9905779b4e50c2285a6272add6f0).
 
 The following choices interpret §§4.3 and 6.1.1 for this checker. They
 remain open to linguistic review.
